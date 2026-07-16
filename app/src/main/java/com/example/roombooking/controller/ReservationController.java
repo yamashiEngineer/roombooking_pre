@@ -51,16 +51,22 @@ public class ReservationController {
     /**
      * 新規予約登録画面 (GET /reservations/new)
      */
-//    @GetMapping("/new")
-//    public String form(HttpSession session, Model model) {
-//        Long loginUserId = SessionUtil.getLoginUserId();
-//        if (loginUserId == null) {
-//            return "redirect:/login";
-////        }
-//
-//        model.addAttribute("reservation", new ReservationForm());
-//        return "reservations/form";
-//    }
+    @GetMapping("/new")
+    public String form(HttpSession session, Model model) {
+        Long loginUserId = SessionUtil.getLoginUserId(session);
+        if (loginUserId == null) {
+            return "redirect:/login";
+        }
+        // 1. DBからすべての会議室（Room）の一覧を取得する
+        List<Room> rooms = roomRepository.findAll();
+
+        // 2. HTML側が "${rooms}" で受け取れるように Model に登録する
+        model.addAttribute("rooms", rooms);
+
+        model.addAttribute("reservation", new ReservationForm());
+        return "reservations/form";
+    }
+
 
     /**
      * 予約保存処理 (POST /reservations)
@@ -70,6 +76,14 @@ public class ReservationController {
         Long loginUserId = SessionUtil.getLoginUserId(session);
         if (loginUserId == null) {
             return "redirect:/login";
+        }
+
+// =========================================================
+        // 追加：過去日時チェック
+        // =========================================================
+        if (form.getStartTime() != null && form.getStartTime().isBefore(LocalDateTime.now())) {
+            redirectAttributes.addFlashAttribute("errorMessage", "過去の日時は予約できません。");
+            return "redirect:/reservations/new";
         }
 
         // [相関バリデーション] 開始日時と終了日時の前後関係をチェック

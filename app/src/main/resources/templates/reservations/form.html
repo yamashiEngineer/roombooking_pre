@@ -1,20 +1,12 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(~{::title}, ~{::#main-content})}">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>新規予約登録 - Roombooking</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
 </head>
-<body class="bg-light">
+<body>
 
-<nav class="navbar navbar-expand-lg navbar-dark bg-dark mb-4">
-    <div class="container">
-        <a class="navbar-brand" href="/reservations">Roombooking</a>
-    </div>
-</nav>
-
-<div class="container">
+<div id="main-content">
     <div class="row justify-content-center">
         <div class="col-md-8 col-lg-6">
 
@@ -29,14 +21,11 @@
                 </div>
                 <div class="card-body p-4">
                     <form th:action="@{/reservations}" th:object="${reservation}" method="post">
-
                         <div class="mb-3">
-                            <label for="roomId" class="form-label">予約する部屋 <span class="badge bg-danger">必須</span></label>
+                            <label for="roomId" class="form-label">会議室 <span class="badge bg-danger">必須</span></label>
                             <select id="roomId" th:field="*{roomId}" class="form-select" required>
-                                <option value="" selected disabled>部屋を選択してください</option>
-                                <option value="1">会議室A（定員: 8名）</option>
-                                <option value="2">会議室B（定員: 12名）</option>
-                                <option value="3">個人ブース（定員: 1名）</option>
+                                <option value="">選択してください</option>
+                                <option th:each="room : ${rooms}" th:value="${room.id}" th:text="${room.name}">会議室A</option>
                             </select>
                         </div>
 
@@ -45,7 +34,6 @@
                                 <label for="startTime" class="form-label">開始日時 <span class="badge bg-danger">必須</span></label>
                                 <input type="datetime-local" id="startTime" th:field="*{startTime}" class="form-control" required>
                             </div>
-
                             <div class="col-md-6 mb-3">
                                 <label for="endTime" class="form-label">終了日時 <span class="badge bg-danger">必須</span></label>
                                 <input type="datetime-local" id="endTime" th:field="*{endTime}" class="form-control" required>
@@ -54,11 +42,11 @@
 
                         <div class="mb-4">
                             <label for="memo" class="form-label">利用目的・メモ</label>
-                            <textarea id="memo" th:field="*{memo}" class="form-control" rows="3" placeholder="（例）役員会議、プロジェクト進捗共有など"></textarea>
+                            <textarea id="memo" th:field="*{memo}" class="form-control" rows="3" placeholder="（例）役員会議など"></textarea>
                         </div>
 
                         <div class="d-flex justify-content-between">
-                            <a href="/reservations" class="btn btn-outline-secondary">キャンセル</a>
+                            <a th:href="@{/reservations}" class="btn btn-outline-secondary">キャンセル</a>
                             <button type="submit" class="btn btn-primary px-4">予約を確定する</button>
                         </div>
                     </form>
@@ -69,6 +57,5 @@
     </div>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>
